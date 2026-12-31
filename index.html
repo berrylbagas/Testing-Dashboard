@@ -5448,10 +5448,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </button>
         </div>
         <div class="scroll">
-          <table>
-            <thead></thead>
-            <tbody></tbody>
-          </table>
+          <div id="facTableHost"></div>
         </div>
         <div id="bottom" class="flex"></div>
       </section>
@@ -5459,7 +5456,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="msg" role="status" hidden></div>
     <footer>SETDITJEN PDPNFI &nbsp; • &nbsp; Kemendikdasmen</footer>
   </main>
-  <script>window.ExcelJS = parent.ExcelJS;</script>
+  <script>try { window.ExcelJS = parent.ExcelJS; } catch {}</script>
   <script>
     // Biarkan kosong untuk demo. Untuk produksi isi kedua nilai.
     window.RF = { url: "", key: "" };
@@ -5510,7 +5507,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ["Raka Hidayat","Universitas Bina Insan","Kota Medan","Sumatera Utara",["SD","SMP","SMA","SKB"]]
     ];
     const samples=examplesData.map((_,i)=>String(i+1).padStart(16,"0"));
-    const db=demo ? ((parent.document.querySelector("main") || window).facDemoRows ||= 
+    const seedAssignments=demo ? 
       examplesData.flatMap(([nama,instansi,kota,provinsi,levels],i)=>
         levels.map((jenjang,j)=>({
           nama,instansi,kota,provinsi,jenjang,nik:samples[i],
@@ -5518,7 +5515,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           npsn:"900000"+i+j,
           sekolah:jenjang+" "+["Harapan","Pelita","Cendekia","Mandiri","Pertiwi","Bangsa"][j]+" "+kota.slice(5)
         }))
-      )) : [];
+      ) : [];
+    // Selalu buat ulang contoh lokal, simpan hanya tambahan selama sesi.
+    let sessionRows=[];
+    if(demo){
+      try {
+        const host=parent.document.querySelector("main");
+        if(host){
+          if(!Array.isArray(host.facAddedRows))host.facAddedRows=[];
+          sessionRows=host.facAddedRows;
+        }
+      }catch{}
+    }
+    const db=seedAssignments.concat(sessionRows);
     function message(s = "", good = false) {
       el("msg").textContent = s;
       el("msg").className = good ? "good" : "";
@@ -5570,6 +5579,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       return data;
     }
+    function localLookup(ids){
+      const map=new Map(ids.map(k=>[k,[]]));
+      db.forEach(r=>map.get(r.nik)?.push(r));
+      return map;
+    }
     async function lookup(ids) {
       const unique = [...new Set(ids)],
         map = new Map(unique.map((k) => [k, []]));
@@ -5616,7 +5630,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         (a
           ? "Isi 8 kolom sesuai template. Maksimal 500 baris."
           : "Cukup isi kolom NIK. Maksimal 10.000 baris.") + " Gunakan format Teks untuk NIK.";
-      if (demo && !a && !b) { el("query").value = ""; checkIds(samples); }
+      if (demo && !a) { el("query").value = ""; checkIds(samples); }
     }
     el("check").onclick = () => view(false, false);
     el("upload").onclick = () => view(true, false);
@@ -5662,6 +5676,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       .join("");
     // Jenjang hanya untuk formulir manual. Template Excel tetap memakai delapan kolom.
     $(".grid").children[5].insertAdjacentHTML("afterend", '<label>Jenjang<select name="jenjang" required><option value="" disabled selected>Pilih jenjang</option><option value="PAUD">PAUD</option><option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="SMK">SMK</option><option value="SLB">SLB</option><option value="PKBM">PKBM</option><option value="SKB">SKB</option><option value="USB PAUD">USB PAUD</option><option value="USB SMA">USB SMA</option></select></label>');
+    if(demo){
+      const example=document.createElement("button");
+      example.type="button";
+      example.className="outline";
+      example.id="sampleEntry";
+      example.textContent="Isi contoh penugasan";
+      example.onclick=()=>{
+        const form=el("entry");
+        const sample={...db[0],npsn:"90000009",sekolah:"SMK Pelita Bandung",jenjang:"SMK"};
+        for(const [k,v] of Object.entries(sample))form.elements.namedItem(k).value=v;
+        form.requestSubmit();
+      };
+      el("entry").appendChild(example);
+    }
     el("auth").onsubmit = (e) => {
       e.preventDefault();
       const credentials = Object.fromEntries(new FormData(e.target));
@@ -5686,6 +5714,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           location.reload();
         }
       });
+    if(demo){
+      el("query").addEventListener("input",()=>{
+        if(!el("query").value.trim()&&!adding)checkIds(samples);
+      });
+    }
     el("search").onsubmit = (e) => {
       e.preventDefault();
       run(() => checkIds([el("query").value]));
@@ -5710,7 +5743,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     async function checkIds(ids) {
       reset();
-      const map = await lookup(ids.filter(valid));
+      const map = demo ? localLookup(ids.filter(valid)) : await lookup(ids.filter(valid));
       heads = ["NIK", "Nama", "Instansi", "Jumlah Satuan Pendidikan", "List Satuan Pendidikan", "Status"];
       rows = ids.map((nik, i) => {
         const list = map.get(nik) || [],
@@ -5732,32 +5765,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           .slice(0, 2)
           .map((s) => s[0])
           .join("");
-        return (
-          '<td><div class="person flex"><span class="avatar a' +
-          (i % 4) +
-          '">' +
-          esc(initials) +
-          "</span><div><b>" +
-          esc(person.nama || "—") +
-          "</b><small>" +
-          esc(nik) +
-          "</small></div></div></td><td>" +
-          esc(person.instansi || "—") +
-          "</td><td><b>" +
-          (valid(nik) ? n : "—") +
-          '</b> / 5<div class="bar ' +
-          cl +
-          '" style="background:none">' +
-          Array.from({ length: 5 }, (_, j) => '<i class="' + (j < n ? "filled" : "") + '"></i>').join("") +
-          '</div></td><td class="schools">' +
-          esc(names || "—") +
-          "</td><td>" +
-          tag(cl, status) +
-          "</td>"
-        );
+        return [
+          '<div class="person flex"><span class="avatar a'+(i%4)+'">'+esc(initials)+
+          '</span><div><b>'+esc(person.nama||"—")+'</b><small>'+esc(nik)+'</small></div></div>',
+          esc(person.instansi||"—"),
+          '<b>'+(valid(nik)?n:"—")+'</b> / 5<div class="bar '+cl+'" style="background:none">'+
+            Array.from({length:5},(_,j)=>'<i class="'+(j<n?"filled":"")+'"></i>').join("")+'</div>',
+          esc(names||"—"),
+          tag(cl,status)
+        ];
       });
       render();
-      if (ids === samples) el("heading").textContent="Contoh hasil pengecekan";
+      if (ids === samples) {
+        el("heading").textContent="Contoh hasil pengecekan";
+        el("count").textContent=samples.length+" fasilitator · "+out.reduce((sum,r)=>sum+r[3],0)+" penugasan";
+      }
       else showResults();
     }
     async function inspect(data) {
@@ -5793,29 +5815,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const values = fields.map((k) => r[k]);
         if (manual) values.splice(6, 0, r.jenjang);
         out.push([...values, list.length, status]);
-        return (
-          "<td>" +
-          esc(r.nama) +
-          "<small>" +
-          esc(r.nik) +
-          "</small></td><td>" +
-          esc(r.sekolah) +
-          "<small>" +
-          esc(r.npsn) + (r.jenjang ? " · " + esc(r.jenjang) : "") +
-          "</small></td><td>" +
-          esc(r.instansi) +
-          "<small>" +
-          esc(r.hp) +
-          "</small></td><td>" +
-          esc(r.kota) +
-          ", " +
-          esc(r.provinsi) +
-          "</td><td>" +
-          list.length +
-          " / 5</td><td>" +
-          tag(issue ? "bad" : list.length === 5 ? "warn" : "ok", status) +
-          "</td>"
-        );
+        return [
+          esc(r.nama)+"<small>"+esc(r.nik)+"</small>",
+          esc(r.sekolah)+"<small>"+esc(r.npsn)+(r.jenjang?" · "+esc(r.jenjang):"")+"</small>",
+          esc(r.instansi)+"<small>"+esc(r.hp)+"</small>",
+          esc(r.kota)+", "+esc(r.provinsi),
+          list.length+" / 5",
+          tag(issue?"bad":list.length===5?"warn":"ok",status)
+        ];
       });
       if (errors)
         message(errors + " baris bermasalah. Perbaiki lalu periksa ulang. Belum ada data yang disimpan.");
@@ -5827,19 +5834,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       show("result", true);
       el("count").textContent = rows.length + (adding ? " baris" : " NIK");
       el("heading").textContent = adding ? "Pratinjau penugasan" : "Hasil pengecekan";
-      $("thead").innerHTML =
-        "<tr>" +
-        (adding
-          ? ["Fasilitator / NIK", "Sekolah / NPSN", "Instansi / HP", "Wilayah", "Jumlah", "Status"]
-          : ["Fasilitator / NIK", "Instansi", "Jumlah Satpen", "List Satuan Pendidikan", "Status kuota"]
-        )
-          .map((s) => "<th>" + s + "</th>")
-          .join("") +
-        "</tr>";
-      $("tbody").innerHTML = rows
-        .slice(page * 10, page * 10 + 10)
-        .map((r) => "<tr>" + r + "</tr>")
-        .join("");
+      // Buat struktur tabel secara langsung agar tidak diubah oleh pemroses templat.
+      const table=document.createElement("table");
+      const header=table.createTHead().insertRow();
+      const columns=adding
+        ? ["Fasilitator / NIK", "Sekolah / NPSN", "Instansi / HP", "Wilayah", "Jumlah", "Status"]
+        : ["Fasilitator / NIK", "Instansi", "Jumlah Satpen", "List Satuan Pendidikan", "Status kuota"];
+      for(const label of columns){
+        const cell=document.createElement("th");
+        cell.scope="col";
+        cell.textContent=label;
+        header.appendChild(cell);
+      }
+      const body=table.createTBody();
+      for(const values of rows.slice(page*10,page*10+10)){
+        const row=body.insertRow();
+        values.forEach((html,index)=>{
+          const cell=row.insertCell();
+          if(!adding&&index===3)cell.className="schools";
+          cell.innerHTML=html;
+        });
+      }
+      el("facTableHost").replaceChildren(table);
       el("bottom").innerHTML =
         (demo ? "Perubahan hanya berlaku sampai halaman dimuat ulang." : "") +
         '<span class="push"></span>' +
@@ -5864,7 +5880,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           run(async () => {
             const ids = [...new Set(pending.map((r) => r.nik))],
               n = pending.length;
-            if (demo) db.push(...pending);
+            if (demo) { db.push(...pending); sessionRows.push(...pending); }
             else await api("/rest/v1/rpc/rf_simpan", { rows_in: pending });
             el("entry").reset();
             view(false, false);
