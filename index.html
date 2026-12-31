@@ -1790,6 +1790,35 @@ main section {
                           <option value="ABT Tahap 1">ABT Tahap 1</option>
                           <option value="ABT Tahap 2">ABT Tahap 2</option></sc-raw-select
                         ></label
+                      ><label
+                        style="
+                          display: flex;
+                          flex-direction: column;
+                          gap: 4px;
+                          font-weight: 600;
+                          font-size: 12px;
+                          min-width: 0;
+                        "
+                        >Kategori Revitalisasi<sc-raw-select
+                          value="{{ f.kategori }}"
+                          sc-camel-on-change="{{ setKategori }}"
+                          style="
+                            min-height: 44px;
+                            box-sizing: border-box;
+                            width: 100%;
+                            padding: 0 12px;
+                            border: 1px solid var(--line);
+                            border-radius: 14px;
+                            background: var(--paper);
+                            color: var(--ink);
+                          "
+                          ><option value="">Total Keseluruhan</option>
+                          <option value="Aspirasi">Aspirasi</option>
+                          <option value="Bencana">Bencana</option>
+                          <option value="Reguler">Reguler</option>
+                          <option value="TNI">TNI</option>
+</sc-raw-select
+                        ></label
                       ></sc-if
                     >
                   </div>
@@ -2889,6 +2918,7 @@ const EMPTY = {
 
   band: "",
   aid: "",
+  kategori: "",
   t3: "",
   jen: "",
   q: "",
@@ -3573,6 +3603,7 @@ class Component extends DCLogic {
           (!rv ||
             ((f.band === "" || bandOf(x) === Number(f.band)) &&
               (!f.aid || x.aid === f.aid) &&
+              (!f.kategori || x.kategori === f.kategori) &&
               (f.nom === "" || (x.juta >= NOM[f.nom][1] && x.juta <= NOM[f.nom][2])))),
       );
     const mapScope=list;
@@ -3708,6 +3739,7 @@ class Component extends DCLogic {
       {label:"Tahun",value:sc.year},
       ...(menu === "revit"
         ? [
+            { label: "Kategori Revitalisasi", value: sc.kategori || "Belum tersedia" },
             { label: "Menu & Volume", value: sc.menuVolume || sampleMenu || "Belum tersedia" },
             { label: "Nominal bantuan", value: rp(Math.round(sc.juta * 1000000)) },
             { label: "PKS", value: yes(sc.pks, "Sudah", "Belum") },
@@ -4094,6 +4126,7 @@ class Component extends DCLogic {
       progressOptions: BANDS.map((text, i) => ({ id: String(i), text })),
       setBand: setF("band"),
       setAid: setF("aid"),
+      setKategori: e => this.setState({f:{...f,kategori:e.target.value},sel:null}),
       setT3: setF("t3"),
       setNpsn: setF("npsn"),
       setNama: setF("nama"),
@@ -13492,6 +13525,7 @@ window.schoolAtlas=(()=>{
     dismiss.type='button';dismiss.setAttribute('aria-label','Tutup pratinjau');dismiss.onclick=()=>{closePreview();box.focus({preventScroll:true})};
     meta.append(level,el('span','','NPSN '+r.npsn+' · '+r.year),dismiss);
     let label='Progres fisik',value=r.progress==null?'Belum ada data':Number(r.progress).toLocaleString('id-ID',{maximumFractionDigits:2})+'%';
+    if(mode==='revit'&&r.kategori)level.textContent=r.jen+' · '+r.kategori;
     if(mode==='pid'){label='PID tiba';value=fmt(r.a)+' dari '+fmt(r.c)+' unit'}
     else if(mode==='buku'){label='Buku tulis';value=r.books?'Sudah diterima':'Belum diterima'}
     else if(mode==='digital'&&unused){label=unused[0];value=unused[1](r)}
@@ -32117,6 +32151,20 @@ if(source.dummy){
     source.counts[k]=source[k].length;
   }
   source.counts.revitalisasi=rev.length;
+  // Simulasi kategori per sekolah, terpisah dari tahapan anggaran.
+  if(!source.revitalisasi_cols.includes("kategori")){
+    const col=source.revitalisasi_cols.push("kategori")-1;
+    const wilayahBencana=new Set([
+      "Aceh","Sumatera Utara","Sumatera Barat","Sumatera Selatan","Riau",
+      "Kepulauan Riau","Jambi","Bengkulu","Lampung","Kepulauan Bangka Belitung",
+      "Papua","Papua Barat","Papua Barat Daya","Papua Selatan","Papua Tengah","Papua Pegunungan"
+    ]);
+    for(const row of rev){
+      const prov=row[2].replace(/^Prov[.] /,"");
+      const p=seed(row,11);
+      row[col]=p<0.15?"Aspirasi":p<0.25?"TNI":p<0.35&&wilayahBencana.has(prov)?"Bencana":"Reguler";
+    }
+  }
   source.pidYears={'2026':source.pid};
   for(const y of ['2025','2027']){
     source.pidYears[y]=rev.filter(x=>x[6]===y).map(x=>{
