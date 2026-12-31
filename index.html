@@ -1257,9 +1257,7 @@ main section {
 .mapModes{position:absolute;bottom:10px;left:10px;border-radius:10px;overflow:hidden;box-shadow:0 1px 6px #17397328;display:flex}
 .shell .map .mapModes button{background:var(--paper)!important;color:var(--ink)!important;border:none!important;font:500 11px Poppins,sans-serif!important;border-radius:0!important;min-height:31px!important;padding:0 11px!important}
 .shell .map .mapModes button[aria-pressed=true]{background:#076dcc!important;color:white!important}
-.shell main button.chartFilter{cursor:pointer;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:4px!important;padding:0!important;text-align:left;width:100%;font:inherit;color:inherit!important;min-height:0!important}
-.shell main button.chartFilter:hover,.shell main button.chartFilter[aria-pressed=true],.shell main tr.areaRow:hover{background:var(--tint)!important}
-.shell main button.chartFilter[aria-pressed=true] span{font-weight:700}
+.mapSource{color:var(--soft);font-size:10px;line-height:1.5}.mapSource a{color:inherit}
 @media(max-width:580px){.shell .map .schoolMap{min-height:270px}.mapChoices{flex:auto;max-width:100%}.ocean{display:none}}
 
 .shell .map .schoolMap{background:radial-gradient(ellipse at 54% 48%,#f4faff,#dbeaf8)!important;min-height:322px}
@@ -1350,19 +1348,12 @@ main section {
 .yrCards aside{height:7px;border-radius:8px;background:var(--line);margin:8px 0}
 .yrCards i{display:block;background:var(--accent);height:100%;border-radius:inherit}
 .yrScroll{overflow:auto;margin-bottom:12px;border:1px solid var(--line);border-radius:14px}
-.shell .annual table{border-collapse:collapse;width:100%;min-width:300px}
+.shell .annual table{border-collapse:collapse;width:100%;min-width:690px}
 .shell .annual :is(th,td){font-size:13px;padding:10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--ink)}
 .shell .annual th{text-align:left}
 .shell .annual thead th,.shell .annual th[colspan]{background:var(--tint);font-weight:600}
 .shell .annual thead th:not(:first-child){text-align:right}
-.shell .annual td{font-weight:600;width:21%}
-.shell .annual thead th:nth-child(2){box-shadow:inset 0 3px #788fae}
-.shell .annual thead th:nth-child(3){box-shadow:inset 0 3px #2171db}
-.shell .annual thead th:nth-child(4){box-shadow:inset 0 3px #0b9987}
-@media(max-width:740px){
-.shell .annual :is(td,th){font-size:11px;padding:8px 3px;white-space:normal}
-.shell .annual td{white-space:nowrap}
-}
+.shell .annual td:nth-last-child(-n+2){background:#448cee0b;font-weight:600}
 .shell .annual tbody tr:hover{background:var(--tint)}
 @media(max-width:740px){.yrCards{grid-template-columns:1fr;gap:6px}.yrCards article{padding:8px 12px}.yrCards strong{font-size:18px}.yrCards aside{margin:4px 0}}
 </style></helmet
@@ -2004,6 +1995,7 @@ main section {
                       <div class="mapTip" hidden></div>
                     </div>
                     <div class="mapKey"></div>
+                    <div class="mapSource">Lokasi sekolah simulasi · Batas wilayah disederhanakan dari <a href="https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/" target="_blank" rel="noopener">geoBoundaries IDN ADM2</a> (BPS, WFP, OCHA ROAP, 2020) · <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noopener">CC BY 3.0 IGO</a></div>
                   </section>
                   <sc-if value="{{ showBelow }}" hint-placeholder-val="{{ true }}">
                     <section
@@ -2424,13 +2416,13 @@ main section {
  </div>
  <div class="yrScroll" tabindex="0" role="region" aria-label="Perbandingan per tahun">
  <sc-raw-table>
- <sc-raw-thead><sc-raw-tr><sc-raw-th>Indikator</sc-raw-th><sc-raw-th>2025</sc-raw-th><sc-raw-th>2026</sc-raw-th><sc-raw-th>2027</sc-raw-th></sc-raw-tr></sc-raw-thead>
+ <sc-raw-thead><sc-raw-tr><sc-raw-th>Indikator</sc-raw-th><sc-raw-th>2025</sc-raw-th><sc-raw-th>2026</sc-raw-th><sc-raw-th>2027</sc-raw-th><sc-raw-th>Δ 2026−2025</sc-raw-th><sc-raw-th>Δ 2027−2026</sc-raw-th></sc-raw-tr></sc-raw-thead>
  <sc-raw-tbody>
- <sc-for list="{{ annualRows }}" as="yr"><sc-raw-tr><sc-raw-th>{{ yr.label }}</sc-raw-th><sc-raw-td>{{ yr.a }}</sc-raw-td><sc-raw-td>{{ yr.b }}</sc-raw-td><sc-raw-td>{{ yr.c }}</sc-raw-td></sc-raw-tr></sc-for>
- <sc-raw-tr><sc-raw-th colspan="4">Jumlah sasaran per jenjang</sc-raw-th></sc-raw-tr>
- <sc-for list="{{ levelRows }}" as="yr"><sc-raw-tr><sc-raw-th>{{ yr.label }}</sc-raw-th><sc-raw-td>{{ yr.a }}</sc-raw-td><sc-raw-td>{{ yr.b }}</sc-raw-td><sc-raw-td>{{ yr.c }}</sc-raw-td></sc-raw-tr></sc-for>
+ <sc-for list="{{ annualRows }}" as="yr"><sc-raw-tr><sc-raw-th>{{ yr.label }}</sc-raw-th><sc-raw-td>{{ yr.a }}</sc-raw-td><sc-raw-td>{{ yr.b }}</sc-raw-td><sc-raw-td>{{ yr.c }}</sc-raw-td><sc-raw-td>{{ yr.d }}</sc-raw-td><sc-raw-td>{{ yr.e }}</sc-raw-td></sc-raw-tr></sc-for>
+ <sc-raw-tr><sc-raw-th colspan="6">Jumlah sasaran per jenjang</sc-raw-th></sc-raw-tr>
+ <sc-for list="{{ levelRows }}" as="yr"><sc-raw-tr><sc-raw-th>{{ yr.label }}</sc-raw-th><sc-raw-td>{{ yr.a }}</sc-raw-td><sc-raw-td>{{ yr.b }}</sc-raw-td><sc-raw-td>{{ yr.c }}</sc-raw-td><sc-raw-td>{{ yr.d }}</sc-raw-td><sc-raw-td>{{ yr.e }}</sc-raw-td></sc-raw-tr></sc-for>
  </sc-raw-tbody></sc-raw-table></div>
- <small>Data 2027 merupakan simulasi.</small>
+ <small>Δ menunjukkan selisih dari tahun sebelumnya. Perubahan persentase dihitung dalam poin persentase (pp). Data 2027 merupakan simulasi.</small>
 </section>
 </sc-if>
                 <sc-if value="{{ isPID }}">
@@ -2607,9 +2599,10 @@ main section {
                         >
                         <sc-raw-tbody
                           ><sc-for list="{{ byProv }}" as="g" hint-placeholder-count="8"
-                            ><sc-raw-tr class="areaRow" sc-camel-on-click="{{ g.pick }}" style="cursor:pointer;border-top: 1px solid var(--line)"
+                            ><sc-raw-tr style="border-top: 1px solid var(--line)"
                               ><sc-raw-td style="padding: 0 4px"
                                 ><button
+                                  sc-camel-on-click="{{ g.pick }}"
                                   style="
                                     min-height: 44px;
                                     border: 0;
@@ -2657,9 +2650,10 @@ main section {
                         >
                         <sc-raw-tbody
                           ><sc-for list="{{ byKab }}" as="g" hint-placeholder-count="8"
-                            ><sc-raw-tr class="areaRow" sc-camel-on-click="{{ g.pick }}" style="cursor:pointer;border-top: 1px solid var(--line)"
+                            ><sc-raw-tr style="border-top: 1px solid var(--line)"
                               ><sc-raw-td style="padding: 0 4px"
                                 ><button
+                                  sc-camel-on-click="{{ g.pick }}"
                                   style="
                                     min-height: 44px;
                                     border: 0;
@@ -2721,7 +2715,7 @@ main section {
                       <div style="display: flex; flex-direction: column; gap: 8px">
                         <h3 style="margin: 0; font-size: 14px">Kelompok progres fisik</h3>
                         <sc-for list="{{ bandBars }}" as="b" hint-placeholder-count="5"
-                          ><button type="button" class="chartFilter" aria-pressed="{{ b.active }}" sc-camel-on-click="{{ b.pick }}" style="display: flex; flex-direction: column; gap: 4px">
+                          ><div style="display: flex; flex-direction: column; gap: 4px">
                             <div style="display: flex; justify-content: space-between; gap: 12px">
                               <span>{{ b.label }}</span><strong>{{ b.count }}</strong>
                             </div>
@@ -2729,13 +2723,13 @@ main section {
                               <div
                                 style="width: {{ b.width }}; height: 8px; border-radius: 4px; background: #003d79"
                               ></div>
-                            </div></button
+                            </div></div
                         ></sc-for>
                       </div>
                       <div style="display: flex; flex-direction: column; gap: 8px">
                         <h3 style="margin: 0; font-size: 14px">Tahapan anggaran</h3>
                         <sc-for list="{{ aidBars }}" as="b" hint-placeholder-count="5"
-                          ><button type="button" class="chartFilter" aria-pressed="{{ b.active }}" sc-camel-on-click="{{ b.pick }}" style="display: flex; flex-direction: column; gap: 4px">
+                          ><div style="display: flex; flex-direction: column; gap: 4px">
                             <div style="display: flex; justify-content: space-between; gap: 12px">
                               <span>{{ b.label }}</span><strong>{{ b.count }}</strong>
                             </div>
@@ -2743,7 +2737,7 @@ main section {
                               <div
                                 style="width: {{ b.width }}; height: 8px; border-radius: 4px; background: #003d79"
                               ></div>
-                            </div></button
+                            </div></div
                         ></sc-for>
                       </div>
                     </div></section
@@ -3107,7 +3101,13 @@ function annualComparison(data,menu,device){
   function line(label,fn,unit=''){
     const values=results.map(fn);
     const show=n=>n==null?'—':n.toLocaleString('id-ID',{maximumFractionDigits:2})+unit;
-    table.push({label,a:show(values[0]),b:show(values[1]),c:show(values[2])});
+    const diff=i=>{
+      const a=values[i-1],b=values[i];
+      if(a==null||b==null)return '—';
+      const d=+(b-a).toFixed(2);
+      return (d>0?'+':'')+show(d).replace('%',' pp');
+    };
+    table.push({label,a:show(values[0]),b:show(values[1]),c:show(values[2]),d:diff(1),e:diff(2)});
   }
   line(snt?'Lokasi SNT':'Sekolah sasaran',r=>r.rows.length);
   if(pid){
@@ -3293,18 +3293,6 @@ function pidSummary(schools) {
     pidTotals:[row("Total",total),row("Total PDM",pdm),row("Total PDPNFI",pdpnfi)]
   };
 }
-function jumpToMap(){
-  requestAnimationFrame(()=>document.querySelector("main .overview")?.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"}));
-}
-function chooseSchool(owner,f,x){
-  window.focusSchoolID=x.npsn;
-  owner.setState({f:{...f,q:x.npsn,prov:x.prov,kab:x.kab,kec:x.kec,jen:x.jen},open:true,sel:null,pagePID:0,pidExample:false});
-  jumpToMap();
-}
-function areaFilter(key,x,f){
-  const same=key==="prov"?f.prov===x.prov&&!f.kab&&!f.kec:f.kab===x.kab&&f.prov===x.prov&&!f.kec;
-  return {prov:key==="prov"&&same?"":x.prov,kab:key==="kab"&&!same?x.kab:"",kec:"",q:/^[A-Z0-9]{8}$/i.test(f.q)?'':f.q};
-}
 function pidView(v, self, s, year, chip) {
   const f = s.f,
     base=year==="all"?Object.values(annualPID).flat():annualPID[year]||[],
@@ -3328,7 +3316,7 @@ function pidView(v, self, s, year, chip) {
           a: fmt(x.ids.size),
           b: fmt(x.a) + " / " + fmt(x.c),
           c: ratioPID(x) + "%",
-          pick: () => {filter(areaFilter(key,x,f));jumpToMap()},
+          pick: () => filter({ [key]: x[key], kec: "", kab: key === "kab" ? x.kab : "" }),
         }));
   const current = schools.find((r) => r.npsn === s.sel),
     open = (r) => () => {
@@ -3448,7 +3436,7 @@ function pidView(v, self, s, year, chip) {
         process: fmt(x.b) + " unit",
         tahap: [...x.stages].join(", "),
         nominal: rp(x.m),
-        open: () => chooseSchool(self,f,x),
+        open: open(x),
       })),
   };
 }
@@ -3677,7 +3665,7 @@ class Component extends DCLogic {
               : good(x)
                 ? GOOD
                 : BAD,
-          open: () => chooseSchool(this,f,x),
+          open: open(x.id),
         };
       });
     const stats = menu !== "profil" && !noProgram;
@@ -3733,15 +3721,9 @@ class Component extends DCLogic {
       },
     ];
     const setF = (k) => (e) => this.setState({ f: Object.assign({}, this.state.f, { [k]: e.target.value }) });
-    const bars = (pairs,key) => {
+    const bars = (pairs) => {
       const max = Math.max(1, ...pairs.map((p) => p[1]));
-      return pairs.map(([label,count],i)=>{
-        const value=key==="band"?String(i):label,active=f[key]===value;
-        return {label,count,width:count/max*100+"%",active,pick:()=>{
-          this.setState({f:{...f,[key]:active?"":value},sel:null,pagePID:0});
-          jumpToMap();
-        }};
-      });
+      return pairs.map((p) => ({ label: p[0], count: p[1], width: (p[1] / max) * 100 + "%" }));
     };
     const filtered = Object.values(f).some((v) => v !== "");
     const none = menu !== "profil" && menu !== "home" && !noProgram && !list.length;
@@ -3757,7 +3739,13 @@ class Component extends DCLogic {
       }
       return buckets[key];
     }
-
+    const recap = (key) =>
+      Array.from(new Set(list.map((x) => x[key])))
+        .sort()
+        .map((name) => {
+          const l = group(key).get(name);
+          return { name, count: l.length, money: rupiah(l.reduce((a, x) => a + x.juta, 0)), avg: avg(l) };
+        });
     const uniq = (key, ok) =>
       Array.from(
         new Set(
@@ -3803,15 +3791,21 @@ class Component extends DCLogic {
       Array.from(new Set(list.map((x) => x[key])))
         .sort()
         .map((name) => {
-          const l=group(key).get(name), k=l.filter(good).length;
+          const l = group(key).get(name),
+            k = l.filter(good).length;
           return {
-            name,a:fmt(l.length),
-            b:rv?rupiah(l.reduce((t,x)=>t+x.juta,0)):fmt(k),
-            c:rv?avg(l):Math.round(k/l.length*100)+"%",
-            pick:()=>{
-              this.setState({f:{...f,...areaFilter(key,l[0],f)},sel:null,pagePID:0});
-              jumpToMap();
-            }
+            name,
+            a: l.length,
+            b: rv ? rupiah(l.reduce((t, x) => t + x.juta, 0)) : k,
+            c: rv ? avg(l) : Math.round((k / l.length) * 100) + "%",
+            pick: () =>
+              this.setState({
+                f: Object.assign(
+                  {},
+                  this.state.f,
+                  key === "prov" ? { prov: name, kab: "", kec: "" } : { kab: name, kec: "" },
+                ),
+              }),
           };
         });
     const part = (x) => x.t1;
@@ -4000,7 +3994,8 @@ class Component extends DCLogic {
         "kec",
         (x) => (!f.prov || x.prov === f.prov) && x.kab.toLowerCase().includes(f.kab.toLowerCase()),
       ),
-
+      byProv: recap("prov"),
+      byKab: recap("kab"),
       total: { count: list.length, money: rupiah(list.reduce((a, x) => a + x.juta, 0)), avg: avg(list) },
       isRevit: menu === "revit",
       f,
@@ -4014,8 +4009,8 @@ class Component extends DCLogic {
       resultText: filtered
         ? list.length + " sekolah cocok dengan filter"
         : list.length + " sekolah, belum difilter",
-      bandBars: bars(BANDS.map((b,i) => [b, list.filter(x=>bandOf(x)===i).length]),"band"),
-      aidBars: bars(AID.map((a) => [a, list.filter((x) => x.aid === a).length]),"aid"),
+      bandBars: bars(BANDS.map((b,i) => [b, list.filter(x=>bandOf(x)===i).length])),
+      aidBars: bars(AID.map((a) => [a, list.filter((x) => x.aid === a).length])),
       isFac: menu === "fasilitator",
       isBPMP: menu === "bpmp",
       isOriginal: menu !== "fasilitator" && menu !== "bpmp",
@@ -5400,29 +5395,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pending = [],
       page = 0,
       busy = false;
-    // Data fiktif untuk pratinjau lokal. Satu baris per fasilitator.
-    const examplesData = [
-      ["Aulia Rahma","Universitas Nusantara","Kota Bandung","Jawa Barat",["SD","SMP","SMA"]],
-      ["Bima Pratama","Universitas Cakrawala","Kota Bogor","Jawa Barat",["PAUD","SD","SMP","SMK","SLB"]],
-      ["Citra Lestari","Universitas Pertiwi","Kota Depok","Jawa Barat",["SD","SD","SMP","SMA","SMK","PKBM"]],
-      ["Dimas Saputra","Universitas Mandiri","Kota Bekasi","Jawa Barat",["SMA","SMK"]],
-      ["Nadia Putri","Universitas Pelita","Kota Cimahi","Jawa Barat",["PAUD","SD","SMP","SKB"]],
-      ["Reza Aditya","Universitas Merah Putih","Kota Cirebon","Jawa Barat",["SLB"]],
-      ["Ayu Kartika","Institut Tunas Bangsa","Kota Semarang","Jawa Tengah",["SD","SMP","PKBM"]],
-      ["Fajar Wijaya","Institut Bina Karya","Kota Surabaya","Jawa Timur",["SMP","SMA","SMK","SD","SLB"]],
-      ["Laras Permata","Universitas Cahaya Timur","Kota Makassar","Sulawesi Selatan",["PAUD","SD"]],
-      ["Raka Hidayat","Universitas Bina Insan","Kota Medan","Sumatera Utara",["SD","SMP","SMA","SKB"]]
+    const people = [
+      "Aulia Rahma",
+      "Bima Pratama",
+      "Citra Lestari",
+      "Dimas Saputra",
+      "Nadia Putri",
+      "Reza Aditya",
     ];
-    const samples=examplesData.map((_,i)=>String(i+1).padStart(16,"0"));
-    const db=demo ? ((parent.document.querySelector("main") || window).facDemoRows ||= 
-      examplesData.flatMap(([nama,instansi,kota,provinsi,levels],i)=>
-        levels.map((jenjang,j)=>({
-          nama,instansi,kota,provinsi,jenjang,nik:samples[i],
-          hp:"0800000000"+String(i+1).padStart(2,"0"),
-          npsn:"900000"+i+j,
-          sekolah:jenjang+" "+["Harapan","Pelita","Cendekia","Mandiri","Pertiwi","Bangsa"][j]+" "+kota.slice(5)
-        }))
-      )) : [];
+    const samples = people.map((_, i) => "000000000000000" + (i + 1));
+    const db = demo
+      ? ((parent.document.querySelector("main") || window).facDemoRows ||= people.flatMap((nama, i) =>
+          Array.from({ length: [3, 5, 6, 2, 4, 1][i] }, (_, j) => ({
+            nama,
+            nik: samples[i],
+            instansi:
+              "Universitas " + ["Nusantara", "Cakrawala", "Pertiwi", "Mandiri", "Pelita", "Merah Putih"][i],
+            sekolah:
+              "SMP Negeri " + (j + 1) + " " + ["Bandung", "Bogor", "Depok", "Bekasi", "Cimahi", "Cirebon"][i],
+            npsn: "900000" + i + j,
+          })),
+        ))
+      : [];
     function message(s = "", good = false) {
       el("msg").textContent = s;
       el("msg").className = good ? "good" : "";
@@ -5492,7 +5486,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       show("auth", !ready);
       show("logout", !!token);
       $("nav").hidden = !ready;
-      el("mode").textContent = demo ? "Data simulasi" : "Supabase";
+      el("mode").textContent = demo ? "Data lokal" : "Supabase";
       view(false, false);
       if (!ready) {
         $("h1").textContent = "Record Fasilitator";
@@ -5533,10 +5527,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           .map((k) => '<button type="button">' + k + "</button>")
           .join("")
       : "";
-    if(demo) el("examples").insertAdjacentHTML("beforeend", '<button type="button" id="allExamples">Semua contoh</button>');
     el("examples").onclick = (e) => {
       if (e.target.tagName === "BUTTON") {
-        if(e.target.id==="allExamples"){view(false,false);return}
         el("query").value = e.target.textContent;
         el("search").requestSubmit();
       }
@@ -5661,8 +5653,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         );
       });
       render();
-      if (ids === samples) el("heading").textContent="Contoh hasil pengecekan";
-      else showResults();
+      if (ids !== samples) showResults();
     }
     async function inspect(data) {
       reset();
@@ -13323,15 +13314,11 @@ window.schoolAtlas=(()=>{
  let job,dispose,stored;
  return (rows,f,select,unused,mode,scope,apply)=>{
   cancelAnimationFrame(job);
-// Batas wilayah disederhanakan dari geoBoundaries IDN ADM2 (BPS, WFP, OCHA ROAP, 2020) https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/ CC BY 3.0 IGO https://creativecommons.org/licenses/by/3.0/igo/
   job=requestAnimationFrame(()=>{
    dispose?.();
    const box=document.querySelector('.schoolMap');if(!box)return;
    const root=box.parentElement,$=s=>root.querySelector(s),canvas=$('canvas'),g=canvas.getContext('2d'),tip=$('.mapTip'),trail=$('.mapTrail'),list=$('.mapChoices'),card=$('.mapFocus'),legend=$('.mapKey');
-   const focusID=window.focusSchoolID;
-   window.focusSchoolID=null;
-   const signature=[mode,f.prov,f.kab,schoolsQuery(f.q)].join("|");
-   function schoolsQuery(q){return /^[A-Z0-9]{8}$/i.test(q)?q:""}
+   const signature=[mode,f.prov,f.kab].join('|');
    const old=stored?.signature===signature?stored:null;
    const prior=stored?.mode===mode&&!old?stored:null;
    let p=old?old.p:f.prov||'',city=old?old.city:(p&&areas.some(a=>a[0]===p&&a[1]===f.kab)?f.kab:''),all=old?.all||false;
@@ -13407,8 +13394,6 @@ window.schoolAtlas=(()=>{
     detail.focus({preventScroll:true});
    }
    function fit(){
-    const point=points.find(pt=>pt.r.npsn===schoolsQuery(f.q));
-    if(point)return {x:point.x,y:point.y,s:Math.max(base,Math.min(w,h)/2)};
     const bounds=city?shapes.find(a=>a.k===city&&a.pr===p)?.b:regions.get(p);
     if(!bounds)return {x:475,y:180,s:base};
     const [l,t,r,b]=bounds;
@@ -13474,7 +13459,7 @@ window.schoolAtlas=(()=>{
      if(l<3||r>w-3||t<4||b>h-3||used.some(([a,c,d,e])=>l<d&&r>a&&t<e&&b>c))return false;
      if(claim)used.push([l,t,r,b]);return true;
     }
-    const icons=city||all||schoolsQuery(f.q);
+    const icons=city||all;
     if(icons){
      const size=city?18:p?12:8;
      for(const pt of points){
@@ -13556,7 +13541,7 @@ window.schoolAtlas=(()=>{
    }
    function go(pr,k=''){
     closePreview();hide();stop();
-    if(pr!==f.prov || k!==f.kab || f.kec){apply({prov:pr,kab:k,kec:"",q:schoolsQuery(f.q)?"":f.q});return}
+    if(pr!==f.prov || k!==f.kab || f.kec){apply({prov:pr,kab:k,kec:""});return}
     all=false;update();fly(fit())
    }
    const zoom=(by,x=w/2,y=h/2)=>{
@@ -13616,15 +13601,6 @@ window.schoolAtlas=(()=>{
    }
    const ro=new ResizeObserver(resize),mo=new MutationObserver(()=>{if(!animation)draw()});
    update();resize();ro.observe(box);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-skin']});
-   if(focusID){
-     const show=()=>{
-       if(animation){requestAnimationFrame(show);return}
-       if(!box.isConnected||stored?.signature!==signature)return;
-       const pin=pins.find(o=>o.r.npsn===focusID);
-       if(pin)preview(pin);
-     };
-     requestAnimationFrame(show);
-   }
    dispose=()=>{closePreview();document.removeEventListener("pointerdown",outside,true);document.removeEventListener("keydown",escape);stop();ro.disconnect();mo.disconnect()};
   });
  };
